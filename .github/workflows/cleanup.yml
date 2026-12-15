@@ -1,6 +1,9 @@
 # Deletes builds older than DAYS days: the ISO and its files in R2
 # (builds/<id>/), the Fedora image on ghcr.io, and the build/<id> branch.
 # Daily, and by hand from the Actions tab (a dry run lists what it would delete).
+# Builds mostly run on linuxlive.com's own server now, so this repository can go
+# 60 days without a push, after which GitHub turns scheduled workflows off. The
+# last step re-enables this workflow each run, which keeps it on.
 name: cleanup
 
 on:
@@ -14,6 +17,7 @@ on:
         default: true
 
 permissions:
+  actions: write
   contents: write
   packages: write
 
@@ -68,3 +72,5 @@ jobs:
             done
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/build/$id" >/dev/null
           done
+      - name: Keep this schedule on
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/cleanup.yml/enable"
