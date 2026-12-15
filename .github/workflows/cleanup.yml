@@ -73,5 +73,4 @@ jobs:
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/build/$id" >/dev/null
           done
       - name: Keep this schedule on
-        if: github.event_name == 'schedule'
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/cleanup.yml/enable"
